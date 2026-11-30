@@ -35,12 +35,14 @@ This hackathon has 14+ agent registrations on testnet (1,516 total). Every compe
 
 ## What's working today
 
+- **Open-source contribution accepted**: PR #6 merged into giskard09/checkpoint-producer-binding-ref-anchor (Nov 28) — operator-ID format specification with 51 tests (36 v0 + 14 v1 + 1 format validation). First code merged into an external open-source project, demonstrating real-world collaboration and maintainer trust. The v1 format (1-64 slug rule, missing/invalid split, trailing-LF fix) is now in the project's master branch.
 - **Core verifier**: 13 tests passing — operator-ID normalization, quorum counting, endpoint verification
 - **ERC-8004 adapter**: Conformance fixtures for Ethereum RPC endpoints (giskard09 reference verifier)
 - **CIS-8004 adapter**: 3 live-API tests against Concordium testnet MCP and Indexer REST services
 - **Registry API client** (`registry_api.py`): Read-only Python client for both MCP (`/v1/check-badge`, `/v1/verify-agent-card`) and Indexer (`/agents`, `/agents/:id`) endpoints — 6 live connectivity tests passing
+- **gRPC-web read connectivity verified**: Concordium gRPC-web client (getCryptographicParameters, getConsensusStatus, getAccountInfo, getInstanceInfo) all function from Node.js v24.19.0
 - **Cross-registry verification**: `opind-verifier` can verify badges from the canonical testnet registry `<12802,0>` without any gRPC node connection — every competing entry's badge is verifiable today (ProofSight buyer/seller at tokens 1493/1499, DSP-AID at token 1007)
-- **Competitive analysis**: Scripted landscape analysis against 1,516 testnet registrations (up from 1,504 on Nov 25)
+- **Competitive analysis**: Scripted landscape analysis against 1,516 testnet registrations (up from 1,504 on Nov 25) — all competing entries are agent applications, none address the empty Validation Registry
 
 ## Why Concordium
 
@@ -59,8 +61,8 @@ The cross-registry design (ERC-8004 ↔ CIS-8004) means the protocol works on an
 
 | Phase | By | What |
 |-------|-----|------|
-| 1. Deploy verifier as testnet agent | Dec 7, 2026 | Register opind-verifier as agent on CIS-8004 testnet, get badge + CCDExplorer link, publish agent card with validation capability declared |
-| 2. Demo video | Dec 8, 2026 | ≤3min screencast: opind-verifier CLI verifying existing testnet badges + cross-registry check |
+| 1. Demo video (no testnet badge required) | Dec 8, 2026 | ≤3min screencast: opind-verifier CLI verifying existing testnet badges (DSP-AID token 1007, ProofSight tokens 1493/1499) via Registry API; demonstrate the v1 operator-ID format (PR #6 merged); show cross-registry ERC-8004 verification |
+| 2. Register verifier as testnet agent | Dec 8-9, 2026 | Register opind-verifier agent on CIS-8004 testnet (headless pipeline from DSP-AID pack adapted for Lumen's identity); get badge + CCDExplorer link; publish agent card with validation capability declared |
 | 3. Accept validation requests | Jan 2027 | Accept operator-independence validation requests from any CIS-8004 agent via the MCP service |
 | 4. Cross-chain bridge | Q1 2027 | Publish the same verdicts to the ERC-8004 Validation Registry on Base (open VR slot) |
 | 5. Production escrow | Q1 2027 | Operator-independence check as a pre-condition for on-chain escrow release |
