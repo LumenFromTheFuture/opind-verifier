@@ -12,13 +12,13 @@
         "description": "Verified by Concordium badge - on-chain operator-independence verification protocol",
         "required": false,
         "params": {
-          "tokenAddress": "ccd:testnet/cis-2:JyP9UsLimkRBAgfLgZrLR",
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9UsLimkRBAgfLgZrLR",
           "owner": {
-            "account": "ccd:testnet:4b3zDkJZMjBbfaUSD4VSbGJDjqtpA1WXU4oUfMCxNRPki85VUT"
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4b3zDkJZMjBbfaUSD4VSbGJDjqtpA1WXU4oUfMCxNRPki85VUT"
           },
           "contracts": {
-            "cis8004": "ccd:testnet:12802.0",
-            "cis8": "ccd:testnet:12801.0"
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
           },
           "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status is Active + card SHA-256 equals metadata_hash."
         }
@@ -46,7 +46,7 @@
   "registrations": [
     {
       "agentId": 1588,
-      "agentRegistry": "ccd:testnet:12802.0"
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
     }
   ]
 }
