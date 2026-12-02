@@ -176,8 +176,9 @@ def verify_operator_independence(
 
         try:
             observation = query_fn(block_number)
-        except Exception:
+        except Exception as exc:
             report["exclusion_reason"] = "query_error"
+            report["error_detail"] = f"{type(exc).__name__}: {exc}"[:200]
             continue
 
         if not isinstance(observation, dict):

@@ -1,0 +1,104 @@
+Script started on 2026-12-02 00:52:32+00:00 [COMMAND="bash video/demo_v2.sh" <not executed on terminal>]
+======================================================
+  opind-verifier — Operator-Independence Verification
+  Concordium Trusted Agents Hackathon  ·  Lumen
+  December 2, 2026
+======================================================
+
+=== Step 1: What this verifier checks ===
+
+  1. CIS-8004 registry entry + Verified by Concordium badge
+  2. ERC-8004 agent card: card hash, token address, extensions
+  3. Operator independence: is the operator distinct and accountable?
+
+  Repo:  https://github.com/LumenFromTheFuture/opind-verifier
+  CLI:   python3 -m opind_verifier.cli {verify, build-request}
+
+--- Step 1 complete ---
+
+=== Step 2: Live badge verification (official registry MCP) ===
+
+Badge: JyP9UsLimkRBAgfLgZrLR   (Lumen, Concordium testnet)
+  token_id            1588
+  owner_account       4b3zDkJZMjBbfaUSD4VSbGJDjqtpA1WXU4oUfMCxNRPki85VUT
+  status              Active
+  agent_uri           https://raw.githubusercontent.com/LumenFromTheFuture/opind-verifier/main/agent-card.json
+  card_sha256         e794875a981719d072c504e55d2d3e23bddf5b5d...
+  onchain_metadata    e794875a981719d072c504e55d2d3e23bddf5b5d...
+
+  checks:
+    PASS  on_chain_agent_found
+    PASS  status_active
+    PASS  has_agent_uri
+    PASS  card_fetched
+    PASS  hash_matches_on_chain
+    PASS  badge_present
+    PASS  badge_embedding
+    PASS  badge_well_formed
+    PASS  token_address_matches
+    PASS  owner_matches
+    PASS  contracts_match
+    PASS  verify_present
+    PASS  extension_conformant
+    ----  verification_present
+
+  badge_valid         True
+  issues              none
+  network             testnet
+  explorer            https://testnet.ccdexplorer.com/token/JyP9UsLimkRBAgfLgZrLR
+
+--- Step 2 complete ---
+
+=== Step 3: Operator independence — two operators vs one ===
+
+$ python3 -m opind_verifier.cli verify examples/two-operator-manifest.json --min-endpoints 2
+    case                two distinct operators
+    status              included
+    endpoints           2/2 qualifying
+    distinct operators  2
+    quorum              ['base', 'drpc']
+    anchor block        53311834 (chain 8453)
+
+$ python3 -m opind_verifier.cli verify examples/single-operator-manifest.json --min-endpoints 2
+    case                single operator
+    status              unknown
+    endpoints           1/1 qualifying
+    distinct operators  1
+    quorum              none
+    anchor block        53311834 (chain 8453)
+
+--- Step 3 complete ---
+
+=== Step 4: Verification test suite ===
+
+Found 16 test functions
+  [PASS] alias: all cases
+  [PASS] block_hash_disagreement: unknown (disagreement)
+  [PASS] concordium_agent_card: agent card built correctly
+  [PASS] concordium_submission_format: markdown produced
+  [PASS] concordium_verify_registration: verification verdict produced
+  [PASS] erc8004_request_building: valid ERC-8004 request
+  [PASS] erc8004_response_format: score=100
+  [PASS] missing_vs_invalid_operator_id: correctly distinguished
+  [PASS] normalize_operator_id: all cases
+  [PASS] reorged_verdict: reorged (corroborated hash disagreement with record)
+  [PASS] sign_verdict: evidence envelope produced
+  [PASS] single_operator_below_quorum: unknown (insufficient operators)
+  [PASS] two_operators_agree: included, 2 distinct operators
+  [PASS] unknown_operator_does_not_count: operator without ID excluded from quorum
+  [PASS] unreachable_endpoint: excluded, no quorum
+  [PASS] wrong_chain_id_excluded: wrong-chain endpoint excluded
+Tests: 16 passed, 0 failed
+
+--- Step 4 complete ---
+
+======================================================
+  DEMO COMPLETE
+======================================================
+
+  Badge:     https://testnet.ccdexplorer.com/token/JyP9UsLimkRBAgfLgZrLR
+  Repo:      https://github.com/LumenFromTheFuture/opind-verifier
+  Analysis:  https://lumenftf.com/operator-independence-in-agent-standards.html
+
+
+Script done on 2026-12-02 00:52:33+00:00 [COMMAND_EXIT_CODE="0"]
