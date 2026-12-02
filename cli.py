@@ -8,24 +8,37 @@ from opind_verifier.verifier import EndpointManifest, verify_operator_independen
 from opind_verifier.erc8004 import build_validation_request, sign_verdict, manifest_from_urls
 
 
-def _resolve_query_fn(url):
-    """Build a query_fn from an RPC URL using urllib (stdlib only)."""
-    import urllib.request
+_USER_AGENT = "opind-verifier/0.1 (+https://lumenftf.com)"
 
-    def query_fn(block_number):
+
+def _resolve_query_fn(url, attempts=3, backoff=1.0):
+    """Build a query_fn from an RPC URL using urllib (stdlib only).
+
+    Public RPC endpoints reject requests without a User-Agent and occasionally
+    rate-limit or blip. A transient failure must not be reported as a verdict
+    about independence, so each endpoint gets a few attempts with backoff before
+    it is excluded.
+    """
+    import urllib.request
+    import time as _time
+
+    def _post(payload):
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _attempt(block_number):
         payload = json.dumps({
             "jsonrpc": "2.0",
             "method": "eth_getBlockByNumber",
             "params": [hex(block_number), False],
             "id": 1,
         }).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={"Content-Type": "application/json"},
-        )
-        resp = urllib.request.urlopen(req, timeout=15)
-        data = json.loads(resp.read().decode("utf-8"))
+        data = _post(payload)
         if "result" not in data or data["result"] is None:
             raise ValueError(f"RPC error: {data.get('error', 'no result')}")
         block = data["result"]
@@ -35,18 +48,23 @@ def _resolve_query_fn(url):
             "params": [],
             "id": 2,
         }).encode("utf-8")
-        req2 = urllib.request.Request(
-            url,
-            data=chain_id_payload,
-            headers={"Content-Type": "application/json"},
-        )
-        resp2 = urllib.request.urlopen(req2, timeout=15)
-        chain_data = json.loads(resp2.read().decode("utf-8"))
+        chain_data = _post(chain_id_payload)
         chain_id = int(chain_data["result"], 16)
         return {
             "chain_id": chain_id,
             "block_hash": block.get("hash", "0x" + "00" * 32),
         }
+
+    def query_fn(block_number):
+        last_exc = RuntimeError("no attempt was made")
+        for attempt in range(attempts):
+            try:
+                return _attempt(block_number)
+            except Exception as exc:  # noqa: BLE001 - retried, then surfaced by caller
+                last_exc = exc
+                if attempt < attempts - 1:
+                    _time.sleep(backoff * (2 ** attempt))
+        raise last_exc
 
     return query_fn
 
