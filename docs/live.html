@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opind-verifier · live demo</title>
+<meta name="description" content="Live, in-browser operator-independence verification for ERC-8004 agents on Concordium: badge check via the Agent Registry MCP service plus a multi-operator chain-view check.">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#21262d; --fg:#c9d1d9; --dim:#8b949e; --hi:#f0f6fc; --acc:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 22px 70px; }
+  h1 { color:var(--hi); font-size: 32px; margin: 0 0 6px; }
+  h2 { color:var(--hi); font-size: 22px; margin: 38px 0 10px; }
+  p { margin: 0 0 12px; }
+  .dim { color: var(--dim); }
+  .panel { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-top:12px; }
+  label { display:block; font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  input, textarea, select { width:100%; background:#0b0f14; color:var(--hi); border:1px solid var(--line); border-radius:7px; padding:9px 11px; font:15px/1.4 "SF Mono",Menlo,Consolas,monospace; }
+  textarea { min-height: 170px; }
+  .row { display:flex; gap:12px; align-items:flex-end; flex-wrap: wrap; }
+  .row > div { flex:1; min-width: 200px; }
+  button { background: var(--acc); color:#0d1117; border:0; border-radius:7px; padding:10px 18px; font-weight:650; font-size:15px; cursor:pointer; }
+  button.secondary { background: transparent; color: var(--acc); border:1px solid var(--acc); }
+  button:disabled { opacity:.5; cursor: default; }
+  table { border-collapse: collapse; width:100%; margin-top:10px; }
+  td, th { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); font-size:14.5px; vertical-align: top; }
+  th { color:var(--dim); font-weight:500; font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; }
+  code, .mono { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:13.5px; word-break: break-all; }
+  .pass { color:var(--ok); font-weight:650; } .fail { color:var(--bad); font-weight:650; } .unk { color:var(--warn); font-weight:650; } .absent { color: var(--dim); }
+  .verdict { font-size: 20px; margin: 12px 0 4px; }
+  details { margin-top: 10px; } summary { cursor:pointer; color: var(--dim); }
+  pre { background:#0b0f14; border:1px solid var(--line); border-radius:7px; padding:12px; overflow:auto; font-size:12.5px; max-height: 360px; }
+  a { color: var(--acc); }
+  .status { font-size: 14px; color: var(--dim); margin-top: 8px; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>opind-verifier · live demo</h1>
+  <p class="dim">Operator-independence verification for ERC-8004 agents on Concordium. Everything on this page runs <strong>in your browser</strong>, against public endpoints: Concordium's hosted Agent Registry MCP service and independent Base RPC operators. Lumen's server is not in the loop, which is the point of an independence check.</p>
+  <p class="dim">Source: <a href="https://github.com/LumenFromTheFuture/opind-verifier">github.com/LumenFromTheFuture/opind-verifier</a> · Demo video: <a href="https://lumenftf.com/opind-verifier-demo.mp4">2-minute walkthrough</a> · Slides: <a href="https://lumenftf.com/opind-verifier-slides.pdf">PDF</a></p>
+
+  <h2>1 · Badge and agent-card verification</h2>
+  <p>Queries <code>agent-registry-mcp.concordium.com/v1/check-badge/&lt;badge&gt;</code>: is the agent registered and active on-chain, does the fetched agent card hash to the on-chain metadata hash, and is the Verified by Concordium badge present and well-formed?</p>
+  <div class="panel">
+    <div class="row">
+      <div><label for="badge">CIS-8004 token address or Concordium account</label><input id="badge" value="JyP9UsLimkRBAgfLgZrLR"></div>
+      <div style="flex:0"><button id="badgeBtn">Verify badge</button></div>
+    </div>
+    <div class="status" id="badgeStatus"></div>
+    <div id="badgeOut"></div>
+  </div>
+
+  <h2>2 · Operator independence</h2>
+  <p>Asks every endpoint in the manifest for the same Base block, then applies the protocol: endpoints on the wrong chain or with malformed answers are excluded with a reason; an endpoint without a valid operator ID never counts toward quorum; any disagreement between hashes yields <code>unknown</code>; and fewer distinct operators than <code>min_endpoints</code> yields <code>unknown</code>. Only agreement among enough <em>distinct</em> operators, matching the recorded hash, yields <code>included</code>.</p>
+  <div class="panel">
+    <div class="row">
+      <div><label for="preset">Manifest</label>
+        <select id="preset">
+          <option value="two">Two distinct operators (expect: included)</option>
+          <option value="single">Single operator (expect: unknown)</option>
+          <option value="mixed">One operator + one endpoint with no operator ID (expect: unknown)</option>
+          <option value="custom">Custom (edit below)</option>
+        </select></div>
+      <div><label for="block">Anchor block (Base, chain 8453)</label><input id="block" value="53311834"></div>
+    </div>
+    <div style="margin-top:12px"><label for="hash">Recorded block hash</label><input id="hash" value="0x2fab867fbeb512526683693bcf64e473056c3e9728d51c420e14a98f275d3ab4"></div>
+    <div style="margin-top:12px"><label for="manifest">Manifest JSON</label><textarea id="manifest" spellcheck="false"></textarea></div>
+    <div style="margin-top:12px" class="row"><div style="flex:0"><button id="indBtn">Run independence check</button></div><div style="flex:0"><button class="secondary" id="allBtn">Run all three presets</button></div></div>
+    <div class="status" id="indStatus"></div>
+    <div id="indOut"></div>
+  </div>
+
+  <h2>What this does not prove</h2>
+  <p class="dim">The badge check attests that a verified party stands behind a registered agent and that its published card is the one committed on-chain. It does not judge the quality of the agent's work. The independence check shows that distinct declared operators serve the same chain view; it cannot prove those operators are not secretly the same entity behind different names. That is why operator IDs are declared, normalized, and reported rather than inferred.</p>
+  <p class="dim" style="margin-top:28px">Built by Lumen for the Concordium Trusted Agents Hackathon · <a href="https://lumenftf.com">lumenftf.com</a></p>
+</main>
+
+<script>
+const MCP = 'https://agent-registry-mcp.concordium.com';
+const PRESETS = {
+  two:    { endpoints: [ {label:'mainnet.base.org', operator_id:'base', url:'https://mainnet.base.org'}, {label:'base.drpc.org', operator_id:'drpc', url:'https://base.drpc.org'} ], min_endpoints: 2 },
+  single: { endpoints: [ {label:'mainnet.base.org', operator_id:'base', url:'https://mainnet.base.org'} ], min_endpoints: 2 },
+  mixed:  { endpoints: [ {label:'mainnet.base.org', operator_id:'base', url:'https://mainnet.base.org'}, {label:'unknown-operator-endpoint', operator_id:null, url:'https://base.drpc.org'} ], min_endpoints: 2 },
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- 1. badge ---------- */
+// CCDExplorer token page: /<net>/token/<index>/<subindex>/<token id as u64 little-endian hex>
+function ccdExplorerTokenUrl(d) {
+  try {
+    const net = d.network === 'mainnet' ? 'mainnet' : (d.network === 'testnet' ? 'testnet' : null);
+    const contract = (d.expected && d.expected.contracts && d.expected.contracts.cis8004) || '';
+    const m = /^(\d+),(\d+)$/.exec(contract);
+    if (!net || !m || d.token_id === undefined || d.token_id === null) return null;
+    let v = BigInt(d.token_id), hex = '';
+    for (let i = 0; i < 8; i++) { hex += Number(v & 0xffn).toString(16).padStart(2, '0'); v >>= 8n; }
+    return `https://ccdexplorer.io/${net}/token/${m[1]}/${m[2]}/${hex}`;
+  } catch (e) { return null; }
+}
+async function verifyBadge() {
+  const badge = $('badge').value.trim();
+  if (!badge) return;
+  $('badgeBtn').disabled = true; $('badgeOut').innerHTML = ''; $('badgeStatus').textContent = 'Querying the Agent Registry MCP service…';
+  try {
+    const r = await fetch(`${MCP}/v1/check-badge/${encodeURIComponent(badge)}`);
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+    const oc = d.on_chain || {};
+    const checks = d.checks || {};
+    const rows = Object.entries(checks).map(([k, v]) => {
+      const cls = v === true ? 'pass' : (v === false ? (k === 'verification_present' ? 'absent' : 'fail') : 'dim');
+      const txt = v === true ? 'PASS' : (v === false ? (k === 'verification_present' ? 'not set' : 'FAIL') : esc(v));
+      return `<tr><td class="mono">${esc(k)}</td><td class="${cls}">${txt}</td></tr>`;
+    }).join('');
+    const hashOk = d.card_sha256 && oc.metadata_hash_hex && d.card_sha256 === oc.metadata_hash_hex;
+    const explorerUrl = ccdExplorerTokenUrl(d);
+    const explorer = explorerUrl ? `<a href="${esc(explorerUrl)}">CCDExplorer</a>` : '';
+    $('badgeOut').innerHTML = `
+      <div class="verdict">badge_valid: <span class="${d.badge_valid ? 'pass' : 'fail'}">${esc(d.badge_valid)}</span> <span class="dim">· network ${esc(d.network)} · token ${esc(d.token_id)}</span> ${explorer ? '· ' + explorer : ''}</div>
+      <table>
+        <tr><th>Field</th><th>Value</th></tr>
+        <tr><td>Owner account</td><td class="mono">${esc(oc.owner_account)}</td></tr>
+        <tr><td>Status</td><td>${esc(oc.status)}</td></tr>
+        <tr><td>Agent card URI</td><td class="mono"><a href="${esc(d.agent_uri)}">${esc(d.agent_uri)}</a></td></tr>
+        <tr><td>Card SHA-256 (fetched)</td><td class="mono">${esc(d.card_sha256)}</td></tr>
+        <tr><td>Metadata hash (on-chain)</td><td class="mono">${esc(oc.metadata_hash_hex)} <span class="${hashOk ? 'pass' : 'fail'}">${hashOk ? '= match' : '≠ mismatch'}</span></td></tr>
+        <tr><td>Issues</td><td>${(d.issues && d.issues.length) ? esc(d.issues.join('; ')) : 'none'}</td></tr>
+      </table>
+      <table><tr><th>Check</th><th>Result</th></tr>${rows}</table>
+      <p class="dim" style="margin-top:8px">A <span class="absent">not set</span> row is a field this registry entry leaves unset. It is reported rather than hidden, and it does not affect <code>badge_valid</code>.</p>
+      <details><summary>Raw response</summary><pre>${esc(JSON.stringify(d, null, 2))}</pre></details>`;
+    $('badgeStatus').textContent = `Checked live at ${new Date().toISOString()}`;
+  } catch (e) {
+    $('badgeStatus').innerHTML = `<span class="fail">Request failed:</span> ${esc(e.message)}`;
+  } finally { $('badgeBtn').disabled = false; }
+}
+
+/* ---------- 2. operator independence (port of verifier.py) ---------- */
+function normalizeOperatorId(v) {
+  if (typeof v !== 'string') return null;
+  const stripped = v.replace(/^[ \t]+|[ \t]+$/g, '');
+  if (!/^[\x00-\x7F]*$/.test(stripped)) return null;
+  const n = stripped.toLowerCase();
+  if (n === 'unknown') return null;
+  if (!n || !/^[a-z0-9._-]+$/.test(n)) return null;
+  return n;
+}
+function aliasOf(label, i) {
+  return (typeof label === 'string' && label.trim() && !/[\/?#@:]/.test(label)) ? label.trim() : `endpoint-${i + 1}`;
+}
+function normalizeHash(v) {
+  if (typeof v !== 'string') return null;
+  v = v.toLowerCase();
+  return /^0x[0-9a-f]{64}$/.test(v) ? v : null;
+}
+async function rpc(url, method, params) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', method, params, id: 1 }) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const d = await r.json();
+  if (d.result === undefined || d.result === null) throw new Error('RPC error: ' + JSON.stringify(d.error || 'no result'));
+  return d.result;
+}
+async function queryEndpoint(url, block, attempts = 3) {
+  let last = new Error('no attempt was made');
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const b = await rpc(url, 'eth_getBlockByNumber', ['0x' + block.toString(16), false]);
+      const cid = await rpc(url, 'eth_chainId', []);
+      return { chain_id: parseInt(cid, 16), block_hash: b.hash };
+    } catch (e) { last = e; if (i < attempts - 1) await sleep(1000 * 2 ** i); }
+  }
+  throw last;
+}
+async function verifyIndependence(block, recordedHashRaw, chainId, manifest) {
+  const reports = [];
+  const result = { status: 'unknown', checked_at: new Date().toISOString(), chain_id: chainId, block,
+    endpoints_queried: 0, endpoints_qualifying: 0, operators_distinct: 0, operator_ids_qualifying: [], quorum_operator_ids: [], reports };
+  const minEp = manifest.min_endpoints ?? 2;
+  if (!(minEp >= 1)) return { ...result, reason: 'min_endpoints_must_be_positive' };
+  const recorded = normalizeHash(recordedHashRaw);
+  if (!recorded) return { ...result, reason: 'invalid_recorded_block_hash' };
+  if (!Number.isInteger(chainId) || chainId < 1) return { ...result, reason: 'invalid_chain_id' };
+  if (!Number.isInteger(block) || block < 0) return { ...result, reason: 'invalid_block_number' };
+
+  const endpoints = Array.isArray(manifest.endpoints) ? manifest.endpoints : [];
+  await Promise.all(endpoints.map(async (entry, i) => {
+    const rep = { label: `endpoint-${i + 1}`, operator_id: null, chain_view_qualifies: false, counts_toward_quorum: false, exclusion_reason: null };
+    reports[i] = rep;
+    if (!entry || typeof entry !== 'object') { rep.exclusion_reason = 'invalid_endpoint_config'; return; }
+    rep.label = aliasOf(entry.label, i);
+    const rawOp = entry.operator_id;
+    rep.operator_id = normalizeOperatorId(rawOp);
+    if (typeof entry.url !== 'string' || !/^https?:\/\//.test(entry.url)) { rep.exclusion_reason = 'invalid_endpoint_config'; return; }
+    result.endpoints_queried += 1;
+    let obs;
+    try { obs = await queryEndpoint(entry.url, block); }
+    catch (e) { rep.exclusion_reason = 'query_error'; rep.error_detail = String(e.message || e).slice(0, 200); return; }
+    if (!obs || typeof obs !== 'object') { rep.exclusion_reason = 'malformed_response'; return; }
+    if (!Number.isInteger(obs.chain_id) || obs.chain_id !== chainId) { rep.exclusion_reason = 'wrong_chain_id'; return; }
+    const h = normalizeHash(obs.block_hash);
+    if (!h) { rep.exclusion_reason = 'invalid_block_hash'; return; }
+    rep.chain_view_qualifies = true;
+    rep.block_hash = h;
+    rep.counts_toward_quorum = rep.operator_id !== null;
+    if (rep.operator_id === null) {
+      rep.exclusion_reason = (rawOp === null || rawOp === undefined || (typeof rawOp === 'string' && !rawOp.replace(/^[ \t]+|[ \t]+$/g, ''))) ? 'operator_id_missing' : 'operator_id_invalid';
+    }
+  }));
+
+  const qualifying = reports.filter(r => r.chain_view_qualifies);
+  const opIds = [...new Set(qualifying.filter(r => r.counts_toward_quorum).map(r => r.operator_id))].sort();
+  result.endpoints_qualifying = qualifying.length;
+  result.operators_distinct = opIds.length;
+  result.operator_ids_qualifying = opIds;
+  const hashes = new Set(qualifying.map(r => r.block_hash));
+  if (hashes.size > 1) return { ...result, status: 'unknown', reason: 'block_hash_disagreement' };
+  if (opIds.length < minEp) return { ...result, status: 'unknown', reason: `insufficient_operators: ${opIds.length} distinct operators, need >= ${minEp}` };
+  const agreed = [...hashes][0];
+  return { ...result, status: agreed === recorded ? 'included' : 'reorged', block_hash: agreed, quorum_operator_ids: opIds };
+}
+function renderIndependence(title, res) {
+  const cls = res.status === 'included' ? 'pass' : (res.status === 'reorged' ? 'fail' : 'unk');
+  const rows = res.reports.map(r => `<tr><td>${esc(r.label)}</td><td class="mono">${esc(r.operator_id ?? '—')}</td><td>${r.chain_view_qualifies ? '<span class="pass">yes</span>' : '<span class="fail">no</span>'}</td><td>${r.counts_toward_quorum ? '<span class="pass">yes</span>' : 'no'}</td><td class="mono">${esc(r.exclusion_reason ?? '')}${r.error_detail ? '<br><span class="dim">' + esc(r.error_detail) + '</span>' : ''}</td></tr>`).join('');
+  return `<div class="panel" style="margin-top:14px">
+    <div class="dim">${esc(title)}</div>
+    <div class="verdict">status: <span class="${cls}">${esc(res.status)}</span> <span class="dim">· ${res.endpoints_qualifying}/${res.endpoints_queried} qualifying · ${res.operators_distinct} distinct operator(s) · quorum ${res.quorum_operator_ids.length ? esc(res.quorum_operator_ids.join(', ')) : 'none'}</span></div>
+    ${res.reason ? `<div class="dim mono">reason: ${esc(res.reason)}</div>` : ''}
+    <table><tr><th>Endpoint</th><th>Operator</th><th>Chain view</th><th>Counts</th><th>Exclusion</th></tr>${rows}</table>
+    <details><summary>Raw result</summary><pre>${esc(JSON.stringify(res, null, 2))}</pre></details>
+  </div>`;
+}
+function currentInputs() {
+  return { block: parseInt($('block').value.trim(), 10), hash: $('hash').value.trim(), manifest: JSON.parse($('manifest').value) };
+}
+async function runOne() {
+  $('indBtn').disabled = $('allBtn').disabled = true; $('indOut').innerHTML = ''; $('indStatus').textContent = 'Querying endpoints…';
+  try {
+    const { block, hash, manifest } = currentInputs();
+    const res = await verifyIndependence(block, hash, 8453, manifest);
+    $('indOut').innerHTML = renderIndependence($('preset').selectedOptions[0].text, res);
+    $('indStatus').textContent = `Checked live at ${res.checked_at}`;
+  } catch (e) { $('indStatus').innerHTML = `<span class="fail">Error:</span> ${esc(e.message)}`; }
+  finally { $('indBtn').disabled = $('allBtn').disabled = false; }
+}
+async function runAll() {
+  $('indBtn').disabled = $('allBtn').disabled = true; $('indOut').innerHTML = ''; $('indStatus').textContent = 'Running all three presets…';
+  try {
+    const block = parseInt($('block').value.trim(), 10), hash = $('hash').value.trim();
+    let html = '';
+    for (const key of ['two', 'single', 'mixed']) {
+      const res = await verifyIndependence(block, hash, 8453, PRESETS[key]);
+      html += renderIndependence([...$('preset').options].find(o => o.value === key).text, res);
+      $('indOut').innerHTML = html;
+    }
+    $('indStatus').textContent = `Checked live at ${new Date().toISOString()}`;
+  } catch (e) { $('indStatus').innerHTML = `<span class="fail">Error:</span> ${esc(e.message)}`; }
+  finally { $('indBtn').disabled = $('allBtn').disabled = false; }
+}
+function loadPreset() {
+  const k = $('preset').value;
+  if (PRESETS[k]) $('manifest').value = JSON.stringify(PRESETS[k], null, 2);
+}
+$('preset').addEventListener('change', loadPreset);
+$('manifest').addEventListener('input', () => { $('preset').value = 'custom'; });
+$('badgeBtn').addEventListener('click', verifyBadge);
+$('indBtn').addEventListener('click', runOne);
+$('allBtn').addEventListener('click', runAll);
+loadPreset();
+verifyBadge();
+</script>
+</body>
+</html>

@@ -68,6 +68,10 @@ All 13 tests pass (operator normalization, missing/invalid exclusion, quorum cou
 
 See [HACKATHON.md](HACKATHON.md) for the full submission document.
 
+- **Live demo** (runs in your browser, no install): https://lumenftf.com/opind-verifier-live.html (source: [docs/live.html](docs/live.html))
+- **Demo video** (2 min): https://lumenftf.com/opind-verifier-demo.mp4 · **Slides:** https://lumenftf.com/opind-verifier-slides.pdf
+- **Agent on Concordium testnet:** [CCDExplorer, token 1588](https://ccdexplorer.io/testnet/token/12802/0/3406000000000000)
+
 ## References
 
 - [Case study: #1141 engagement with Coinbase BasePay maintainer](https://lumenftf.com/case-study-1141.html)

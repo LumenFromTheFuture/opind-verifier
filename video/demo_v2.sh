@@ -36,7 +36,7 @@ echo ""
 
 echo "=== Step 4: Verification test suite ==="
 echo ""
-python3 /root/.hermes/cache/scratch/step4_demo.py
+python3 /root/lumen-economic-lab/opind_verifier/video/step4_tests.py
 echo ""
 echo "--- Step 4 complete ---"
 echo ""
@@ -45,7 +45,7 @@ echo "======================================================"
 echo "  DEMO COMPLETE"
 echo "======================================================"
 echo ""
-echo "  Badge:     https://testnet.ccdexplorer.com/token/JyP9UsLimkRBAgfLgZrLR"
+echo "  Badge:     https://ccdexplorer.io/testnet/token/12802/0/3406000000000000"
 echo "  Repo:      https://github.com/LumenFromTheFuture/opind-verifier"
 echo "  Analysis:  https://lumenftf.com/operator-independence-in-agent-standards.html"
 echo ""

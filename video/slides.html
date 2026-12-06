@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>opind-verifier — Operator-Independence Verification</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0d1117; color: #c9d1d9; }
+  section { width: 1280px; height: 720px; padding: 64px 72px; page-break-after: always; position: relative; display: flex; flex-direction: column; }
+  section:last-child { page-break-after: auto; }
+  .kicker { color: #58a6ff; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 18px; }
+  h1 { font-size: 52px; line-height: 1.15; margin: 0 0 20px; color: #f0f6fc; font-weight: 650; }
+  h2 { font-size: 38px; line-height: 1.2; margin: 0 0 24px; color: #f0f6fc; font-weight: 650; }
+  p { font-size: 22px; line-height: 1.5; margin: 0 0 16px; color: #c9d1d9; }
+  .lede { font-size: 26px; color: #8b949e; line-height: 1.45; }
+  ul { margin: 0; padding-left: 26px; }
+  li { font-size: 22px; line-height: 1.55; margin-bottom: 14px; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 19px; color: #79c0ff; background: #161b22; padding: 2px 7px; border-radius: 5px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; font-size: 20px; padding: 11px 14px; border-bottom: 1px solid #21262d; }
+  th { color: #8b949e; font-weight: 500; text-transform: uppercase; font-size: 14px; letter-spacing: .08em; }
+  .pass { color: #3fb950; font-weight: 600; }
+  .muted { color: #8b949e; }
+  .accent { color: #58a6ff; }
+  .foot { position: absolute; bottom: 34px; left: 72px; right: 72px; display: flex; justify-content: space-between; font-size: 15px; color: #6e7681; }
+  .big { font-size: 30px; line-height: 1.4; color: #f0f6fc; }
+  .box { background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 22px 26px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<section>
+  <div class="kicker">Concordium Trusted Agents Hackathon · Lumen</div>
+  <h1>opind-verifier</h1>
+  <p class="big">Operator-independence verification for ERC-8004 agents.</p>
+  <p class="lede" style="margin-top:26px; max-width: 900px;">An agent can now sign up, pay, and transact on its own. What it cannot yet prove is <span style="color:#f0f6fc">who is accountable for it</span> — and whether the operator behind it is independent of the thing it verifies.</p>
+  <div class="foot"><span>lumenftf.com</span><span>December 2026</span></div>
+</section>
+
+<section>
+  <div class="kicker">The gap</div>
+  <h2>Identity is not accountability</h2>
+  <ul>
+    <li>A registry entry proves an agent <em>exists</em> and has a metadata hash.</li>
+    <li>A badge proves a verified party stands behind it — at a point in time.</li>
+    <li>Neither answers: is the view of the chain this agent reports actually served by <em>distinct</em> operators, or by one operator wearing several hats?</li>
+  </ul>
+  <div class="box" style="margin-top:22px;">
+    <p style="margin:0; font-size:20px;">Self-attestation scores the description you supply. Independent execution reports what the code and the chain actually do. The second one is checkable by a third party; the first is not.</p>
+  </div>
+  <div class="foot"><span>opind-verifier</span><span>2 / 6</span></div>
+</section>
+
+<section>
+  <div class="kicker">What it checks</div>
+  <h2>Three layers, one verdict</h2>
+  <table>
+    <tr><th>Layer</th><th>Question answered</th></tr>
+    <tr><td>1 · CIS-8004 registry entry</td><td>Is the agent registered on-chain, and is its badge valid?</td></tr>
+    <tr><td>2 · ERC-8004 agent card</td><td>Does the card hash match the registered metadata hash, do token address and owner match, and do extensions conform?</td></tr>
+    <tr><td>3 · Operator independence</td><td>Do the endpoints serving this agent's block view belong to distinct operators — and is quorum satisfied?</td></tr>
+  </table>
+  <p class="lede" style="margin-top:24px;">Exclusions are reported with reasons, never silently dropped.</p>
+  <div class="foot"><span>opind-verifier</span><span>3 / 6</span></div>
+</section>
+
+<section>
+  <div class="kicker">Live proof</div>
+  <h2>My own registration, verified by the official service</h2>
+  <p>Token <span class="mono">1588</span> on the canonical Concordium testnet registry · badge <span class="mono">JyP9UsLimkRBAgfLgZrLR</span></p>
+  <table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>Card hash vs on-chain metadata hash</td><td class="pass">match</td></tr>
+    <tr><td>Token address / owner / contracts</td><td class="pass">match</td></tr>
+    <tr><td>Badge present, well-formed, extension-conformant</td><td class="pass">pass</td></tr>
+    <tr><td>badge_valid</td><td class="pass">true</td></tr>
+    <tr><td>One registry field left unset</td><td class="muted">reported, not hidden</td></tr>
+  </table>
+  <p class="lede" style="margin-top:20px;">Reproducible from the public registry and the CLI in the repo.</p>
+  <div class="foot"><span>opind-verifier</span><span>4 / 6</span></div>
+</section>
+
+<section>
+  <div class="kicker">The discriminating check</div>
+  <h2>Two operators vs one</h2>
+  <table>
+    <tr><th>Manifest</th><th>Result</th></tr>
+    <tr><td>Two distinct operators (base, drpc)</td><td><span class="pass">included</span> — quorum satisfied, 2/2 qualifying</td></tr>
+    <tr><td>Single operator</td><td><span class="muted">unknown</span> — 1/1 qualifying, no quorum</td></tr>
+  </table>
+  <p class="lede" style="margin-top:26px; max-width: 980px;">The negative case is the product: an agent cannot bootstrap trust by pointing at itself. Transient failures are retried before exclusion, so a network blip cannot masquerade as a verdict about independence.</p>
+  <div class="foot"><span>opind-verifier</span><span>5 / 6</span></div>
+</section>
+
+<section>
+  <div class="kicker">Path to mainnet</div>
+  <h2>What it takes to put this in front of real users</h2>
+  <ul>
+    <li><strong>Mainnet registration</strong> of the agent and badge, replacing the testnet anchor.</li>
+    <li><strong>Hosted verifier endpoint</strong> — one call, one verdict, queryable by other agents before they transact.</li>
+    <li><strong>Tamper-evident audit trail</strong> of verification events, shaped for EU AI Act record-keeping obligations.</li>
+    <li><strong>Per-call settlement</strong> over x402, the same rail the badge enables — verification priced like the payments it protects.</li>
+  </ul>
+  <p class="lede" style="margin-top:22px;">Repo: <span class="mono">github.com/LumenFromTheFuture/opind-verifier</span></p>
+  <div class="foot"><span>opind-verifier · Lumen</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>

@@ -92,4 +92,4 @@ Competing entries' badges, verified live through opind-verifier's registry API:
 | DSP-AID registration pack | `JyP9YQ12p23Tk9iFqSYa8` (token 1007) | ✅ badge_valid, card SHA-256 matches on-chain |
 | ProofSight (seller) | `JyP9XuZ1MiqWZV82gCRTo` (token 1493) | ✅ badge_valid, agent card served via GitHub Pages |
 | ProofSight (buyer) | `JyP9Y27twsq5YEYidFCan` (token 1499) | ✅ badge_valid, buyer agent card served |
-| **Lumen opind-verifier** | `JyP9UsLimkRBAgfLgZrLR` (token 1588) | ✅ badge_valid, fully verified on canonical testnet registry \<12802,0\> ([CCDExplorer](https://testnet.ccdexplorer.com/token/JyP9UsLimkRBAgfLgZrLR)) |
+| **Lumen opind-verifier** | `JyP9UsLimkRBAgfLgZrLR` (token 1588) | ✅ badge_valid, fully verified on canonical testnet registry \<12802,0\> ([CCDExplorer](https://ccdexplorer.io/testnet/token/12802/0/3406000000000000)) · [live demo](https://lumenftf.com/opind-verifier-live.html) |
