@@ -353,6 +353,37 @@ def test_concordium_submission_format():
     print("  [PASS] concordium_submission_format: markdown produced")
 
 
+def test_cli_missing_block_hash_not_a_vote():
+    """A block object without a hash must be excluded, never counted as a zero-hash vote.
+
+    Regression for cli.py: block.get("hash", "0x00..00") turned two hashless answers
+    into a corroborated disagreement with the record, i.e. a false "reorged" verdict.
+    """
+    import io
+    from unittest import mock
+    from opind_verifier import cli
+
+    def fake_urlopen(req, timeout=15):
+        method = json.loads(req.data.decode("utf-8"))["method"]
+        result = {"number": hex(ANCHOR_BLOCK)} if method == "eth_getBlockByNumber" else hex(ANCHOR_CHAIN_ID)
+        return io.BytesIO(json.dumps({"jsonrpc": "2.0", "id": 1, "result": result}).encode("utf-8"))
+
+    with mock.patch("urllib.request.urlopen", fake_urlopen):
+        manifest = EndpointManifest(
+            endpoints=[
+                {"label": "op-a-rpc", "operator_id": "op-a",
+                 "query_fn": cli._resolve_query_fn("https://a.invalid", backoff=0)},
+                {"label": "op-b-rpc", "operator_id": "op-b",
+                 "query_fn": cli._resolve_query_fn("https://b.invalid", backoff=0)},
+            ],
+            min_endpoints=2,
+        )
+        result = verify_operator_independence(ANCHOR_BLOCK, ANCHOR_HASH, ANCHOR_CHAIN_ID, manifest)
+    assert result["status"] == "unknown", result["status"]
+    assert [r["exclusion_reason"] for r in result["reports"]] == ["invalid_block_hash"] * 2
+    print("  [PASS] cli_missing_block_hash_not_a_vote: hashless block excluded, no false reorged")
+
+
 def main():
     print("Running operator-independence verifier tests...")
     print()
@@ -372,8 +403,9 @@ def main():
     test_concordium_agent_card()
     test_concordium_verify_registration()
     test_concordium_submission_format()
+    test_cli_missing_block_hash_not_a_vote()
     print()
-    print("RESULT: ALL 16 TESTS PASSED")
+    print("RESULT: ALL 17 TESTS PASSED")
 
 
 if __name__ == "__main__":

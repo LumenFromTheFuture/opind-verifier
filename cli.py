@@ -52,7 +52,7 @@ def _resolve_query_fn(url, attempts=3, backoff=1.0):
         chain_id = int(chain_data["result"], 16)
         return {
             "chain_id": chain_id,
-            "block_hash": block.get("hash", "0x" + "00" * 32),
+            "block_hash": block.get("hash"),  # missing hash -> excluded as invalid_block_hash, never a vote
         }
 
     def query_fn(block_number):

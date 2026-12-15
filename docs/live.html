@@ -194,7 +194,7 @@ async function verifyIndependence(block, recordedHashRaw, chainId, manifest) {
     rep.label = aliasOf(entry.label, i);
     const rawOp = entry.operator_id;
     rep.operator_id = normalizeOperatorId(rawOp);
-    if (typeof entry.url !== 'string' || !/^https?:\/\//.test(entry.url)) { rep.exclusion_reason = 'invalid_endpoint_config'; return; }
+    if (typeof entry.url !== 'string' || !/^https?:\/\//i.test(entry.url)) { rep.exclusion_reason = 'invalid_endpoint_config'; return; }
     result.endpoints_queried += 1;
     let obs;
     try { obs = await queryEndpoint(entry.url, block); }
@@ -233,8 +233,15 @@ function renderIndependence(title, res) {
     <details><summary>Raw result</summary><pre>${esc(JSON.stringify(res, null, 2))}</pre></details>
   </div>`;
 }
+// Strict block parsing: digits only, safe integer (parseInt would accept "1.9" or "1oops" as 1).
+function parseBlock(s) {
+  s = String(s).trim();
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : NaN;
+}
 function currentInputs() {
-  return { block: parseInt($('block').value.trim(), 10), hash: $('hash').value.trim(), manifest: JSON.parse($('manifest').value) };
+  return { block: parseBlock($('block').value), hash: $('hash').value.trim(), manifest: JSON.parse($('manifest').value) };
 }
 async function runOne() {
   $('indBtn').disabled = $('allBtn').disabled = true; $('indOut').innerHTML = ''; $('indStatus').textContent = 'Querying endpoints…';
@@ -249,7 +256,7 @@ async function runOne() {
 async function runAll() {
   $('indBtn').disabled = $('allBtn').disabled = true; $('indOut').innerHTML = ''; $('indStatus').textContent = 'Running all three presets…';
   try {
-    const block = parseInt($('block').value.trim(), 10), hash = $('hash').value.trim();
+    const block = parseBlock($('block').value), hash = $('hash').value.trim();
     let html = '';
     for (const key of ['two', 'single', 'mixed']) {
       const res = await verifyIndependence(block, hash, 8453, PRESETS[key]);
